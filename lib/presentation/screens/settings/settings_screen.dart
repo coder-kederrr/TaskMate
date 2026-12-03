@@ -6,6 +6,7 @@ import '../../../core/constants/app_text_styles.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/task_provider.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -15,14 +16,15 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool _deadlineReminderEnabled = true;
   bool _dailySummaryEnabled = true;
+  bool _isUpdatingReminder = false;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final authProvider = context.watch<AuthProvider>();
     final themeProvider = context.watch<ThemeProvider>();
+    final taskProvider = context.watch<TaskProvider>();
     final user = authProvider.user;
 
     return Scaffold(
@@ -150,24 +152,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
               isDark,
               children: [
                 SwitchListTile.adaptive(
-                  value: _deadlineReminderEnabled,
-                  onChanged: (val) {
-                    setState(() => _deadlineReminderEnabled = val);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(val
-                            ? 'Pengingat deadline diaktifkan'
-                            : 'Pengingat deadline dinonaktifkan'),
-                        duration: const Duration(seconds: 1),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  },
-                  title: const Text('Pengingat Deadline H-1',
+                  value: taskProvider.deadlineReminderEnabled,
+                  onChanged: _isUpdatingReminder
+                      ? null
+                      : (val) async {
+                          setState(() => _isUpdatingReminder = true);
+                          final isEnabled = await context
+                              .read<TaskProvider>()
+                              .setDeadlineReminderEnabled(val);
+                          if (!context.mounted) return;
+                          setState(() => _isUpdatingReminder = false);
+
+                          final String message;
+                          final Duration duration;
+                          if (val && !isEnabled) {
+                            message =
+                                'Izin notifikasi ditolak. Aktifkan izin notifikasi di pengaturan perangkat agar pengingat dapat muncul.';
+                            duration = const Duration(seconds: 3);
+                          } else if (isEnabled) {
+                            message = 'Pengingat deadline diaktifkan';
+                            duration = const Duration(seconds: 1);
+                          } else {
+                            message = 'Pengingat deadline dinonaktifkan';
+                            duration = const Duration(seconds: 1);
+                          }
+
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                content: Text(message),
+                                duration: duration,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                        },
+                  title: const Text('Pengingat Deadline',
                       style:
                           TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                   subtitle: const Text(
-                      'Notifikasi 24 jam sebelum batas waktu pengumpulan',
+                      'H-1, atau 1 jam sebelum deadline jika waktu tersisa kurang dari 24 jam.',
                       style: TextStyle(fontSize: 12)),
                   secondary: const Icon(Icons.notifications_active_outlined,
                       color: AppColors.primary),

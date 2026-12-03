@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app.dart';
+import 'core/services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,5 +19,15 @@ void main() async {
     ),
   );
 
-  runApp(const TaskMateApp());
+  final notificationService = LocalNotificationService();
+  try {
+    await notificationService.initialize();
+  } catch (e, stackTrace) {
+    debugPrint(
+      '[main] Gagal menginisialisasi layanan notifikasi saat startup: '
+      '$e\n$stackTrace',
+    );
+  }
+
+  runApp(TaskMateApp(notificationService: notificationService));
 }
