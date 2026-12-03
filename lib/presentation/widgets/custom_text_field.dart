@@ -44,7 +44,8 @@ class CustomTextField extends StatelessWidget {
           label,
           style: AppTextStyles.labelMedium.copyWith(
             fontWeight: FontWeight.w600,
-            color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+            color:
+                isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
           ),
         ),
         const SizedBox(height: 6),
@@ -59,7 +60,8 @@ class CustomTextField extends StatelessWidget {
           onTap: onTap,
           style: TextStyle(
             fontSize: 14,
-            color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+            color:
+                isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
           ),
           decoration: InputDecoration(
             hintText: hint,
@@ -67,13 +69,16 @@ class CustomTextField extends StatelessWidget {
                 ? Icon(
                     prefixIcon,
                     size: 20,
-                    color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary,
                   )
                 : null,
             suffixIcon: suffixIcon,
             filled: true,
             fillColor: isDark ? AppColors.darkCardElevated : Colors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             border: OutlineInputBorder(
               borderRadius: AppConstants.borderRadiusM,
               borderSide: BorderSide(
@@ -88,7 +93,8 @@ class CustomTextField extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: AppConstants.borderRadiusM,
-              borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
+              borderSide:
+                  const BorderSide(color: AppColors.primary, width: 1.8),
             ),
           ),
         ),
@@ -96,4 +102,3 @@ class CustomTextField extends StatelessWidget {
     );
   }
 }
-

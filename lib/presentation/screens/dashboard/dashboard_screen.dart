@@ -45,7 +45,9 @@ class DashboardScreen extends StatelessWidget {
                         Text(
                           'Halo, ${user?.name.split(' ').first ?? 'Mahasiswa'}! 👋',
                           style: AppTextStyles.h2.copyWith(
-                            color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                            color: isDark
+                                ? AppColors.darkTextPrimary
+                                : AppColors.lightTextPrimary,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -53,7 +55,9 @@ class DashboardScreen extends StatelessWidget {
                         Text(
                           'Semester ${user?.semester ?? 5} • ${user?.major ?? 'Teknik Informatika'}',
                           style: AppTextStyles.bodySmall.copyWith(
-                            color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : AppColors.lightTextSecondary,
                           ),
                         ),
                       ],
@@ -70,7 +74,9 @@ class DashboardScreen extends StatelessWidget {
                           themeProvider.isDarkMode
                               ? Icons.light_mode_rounded
                               : Icons.dark_mode_rounded,
-                          color: isDark ? AppColors.warning : AppColors.lightTextPrimary,
+                          color: isDark
+                              ? AppColors.warning
+                              : AppColors.lightTextPrimary,
                         ),
                         tooltip: 'Ganti Tema',
                       ),
@@ -79,7 +85,9 @@ class DashboardScreen extends StatelessWidget {
                         radius: 20,
                         backgroundColor: AppColors.primary,
                         child: Text(
-                          user?.name.isNotEmpty == true ? user!.name[0].toUpperCase() : 'M',
+                          user?.name.isNotEmpty == true
+                              ? user!.name[0].toUpperCase()
+                              : 'M',
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
@@ -127,7 +135,8 @@ class DashboardScreen extends StatelessWidget {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: Colors.white.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(20),
@@ -157,7 +166,8 @@ class DashboardScreen extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: completionRate,
                         backgroundColor: Colors.white.withOpacity(0.25),
-                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                        valueColor:
+                            const AlwaysStoppedAnimation<Color>(Colors.white),
                         minHeight: 7,
                       ),
                     ),
@@ -215,7 +225,9 @@ class DashboardScreen extends StatelessWidget {
                   Text(
                     'Mata Kuliah Semester Ini',
                     style: AppTextStyles.h3.copyWith(
-                      color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.lightTextPrimary,
                     ),
                   ),
                 ],
@@ -244,7 +256,9 @@ class DashboardScreen extends StatelessWidget {
                           color: isDark ? AppColors.darkCard : Colors.white,
                           borderRadius: AppConstants.borderRadiusM,
                           border: Border.all(
-                            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                            color: isDark
+                                ? AppColors.darkBorder
+                                : AppColors.lightBorder,
                           ),
                         ),
                         child: Column(
@@ -298,7 +312,9 @@ class DashboardScreen extends StatelessWidget {
                   Text(
                     'Segera Dikumpulkan',
                     style: AppTextStyles.h3.copyWith(
-                      color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.lightTextPrimary,
                     ),
                   ),
                   TextButton(
@@ -335,7 +351,8 @@ class DashboardScreen extends StatelessWidget {
                 ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: upcomingTasks.length > 3 ? 3 : upcomingTasks.length,
+                  itemCount:
+                      upcomingTasks.length > 3 ? 3 : upcomingTasks.length,
                   itemBuilder: (context, index) {
                     final task = upcomingTasks[index];
                     return TaskCard(
@@ -359,4 +376,3 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 }
-

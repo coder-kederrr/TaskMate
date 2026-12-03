@@ -78,4 +78,3 @@ class CategoryChip extends StatelessWidget {
     );
   }
 }
-

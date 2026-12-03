@@ -26,13 +26,11 @@ class TaskMateApp extends StatelessWidget {
             darkTheme: AppTheme.darkTheme,
             themeMode: themeProvider.themeMode,
             onGenerateRoute: AppRoutes.onGenerateRoute,
-            initialRoute: authProvider.isAuthenticated
-                ? AppRoutes.main
-                : AppRoutes.login,
+            initialRoute:
+                authProvider.isAuthenticated ? AppRoutes.main : AppRoutes.login,
           );
         },
       ),
     );
   }
 }
-

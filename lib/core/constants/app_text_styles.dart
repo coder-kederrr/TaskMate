@@ -72,4 +72,3 @@ class AppTextStyles {
     fontWeight: FontWeight.w400,
   );
 }
-

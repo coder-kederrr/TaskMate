@@ -54,4 +54,3 @@ class AppColors {
     Color(0xFF3B82F6), // Blue
   ];
 }
-

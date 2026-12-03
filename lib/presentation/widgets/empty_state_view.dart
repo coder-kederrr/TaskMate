@@ -44,7 +44,9 @@ class EmptyStateView extends StatelessWidget {
             Text(
               title,
               style: AppTextStyles.h3.copyWith(
-                color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                color: isDark
+                    ? AppColors.darkTextPrimary
+                    : AppColors.lightTextPrimary,
               ),
               textAlign: TextAlign.center,
             ),
@@ -52,7 +54,9 @@ class EmptyStateView extends StatelessWidget {
             Text(
               message,
               style: AppTextStyles.bodyMedium.copyWith(
-                color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : AppColors.lightTextSecondary,
               ),
               textAlign: TextAlign.center,
             ),
@@ -61,7 +65,8 @@ class EmptyStateView extends StatelessWidget {
               ElevatedButton(
                 onPressed: onButtonPressed,
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   minimumSize: Size.zero,
                 ),
                 child: Text(buttonText!),
@@ -73,4 +78,3 @@ class EmptyStateView extends StatelessWidget {
     );
   }
 }
-

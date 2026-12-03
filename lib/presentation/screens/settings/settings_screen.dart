@@ -57,7 +57,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     radius: 30,
                     backgroundColor: AppColors.primary,
                     child: Text(
-                      user?.name.isNotEmpty == true ? user!.name[0].toUpperCase() : 'M',
+                      user?.name.isNotEmpty == true
+                          ? user!.name[0].toUpperCase()
+                          : 'M',
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
@@ -73,7 +75,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Text(
                           user?.name ?? 'Mahasiswa',
                           style: AppTextStyles.h3.copyWith(
-                            color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                            color: isDark
+                                ? AppColors.darkTextPrimary
+                                : AppColors.lightTextPrimary,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -81,14 +85,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           user?.email ?? 'student@kampus.ac.id',
                           style: TextStyle(
                             fontSize: 12,
-                            color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : AppColors.lightTextSecondary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 6),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: AppColors.primary.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(6),
@@ -119,10 +126,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SwitchListTile.adaptive(
                   value: themeProvider.isDarkMode,
                   onChanged: (val) => themeProvider.toggleTheme(val),
-                  title: const Text('Mode Gelap (Dark Mode)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                  subtitle: const Text('Mengurangi kelelahan mata saat belajar malam', style: TextStyle(fontSize: 12)),
+                  title: const Text('Mode Gelap (Dark Mode)',
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  subtitle: const Text(
+                      'Mengurangi kelelahan mata saat belajar malam',
+                      style: TextStyle(fontSize: 12)),
                   secondary: Icon(
-                    themeProvider.isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                    themeProvider.isDarkMode
+                        ? Icons.dark_mode_rounded
+                        : Icons.light_mode_rounded,
                     color: AppColors.primary,
                   ),
                 ),
@@ -150,9 +163,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     );
                   },
-                  title: const Text('Pengingat Deadline H-1', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                  subtitle: const Text('Notifikasi 24 jam sebelum batas waktu pengumpulan', style: TextStyle(fontSize: 12)),
-                  secondary: const Icon(Icons.notifications_active_outlined, color: AppColors.primary),
+                  title: const Text('Pengingat Deadline H-1',
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  subtitle: const Text(
+                      'Notifikasi 24 jam sebelum batas waktu pengumpulan',
+                      style: TextStyle(fontSize: 12)),
+                  secondary: const Icon(Icons.notifications_active_outlined,
+                      color: AppColors.primary),
                 ),
                 const Divider(height: 1),
                 SwitchListTile.adaptive(
@@ -169,9 +187,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     );
                   },
-                  title: const Text('Ringkasan Pagi Hari (07:00)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                  subtitle: const Text('Daftar agenda tugas untuk hari ini', style: TextStyle(fontSize: 12)),
-                  secondary: const Icon(Icons.wb_sunny_outlined, color: AppColors.primary),
+                  title: const Text('Ringkasan Pagi Hari (07:00)',
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  subtitle: const Text('Daftar agenda tugas untuk hari ini',
+                      style: TextStyle(fontSize: 12)),
+                  secondary: const Icon(Icons.wb_sunny_outlined,
+                      color: AppColors.primary),
                 ),
               ],
             ),
@@ -184,30 +206,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
               isDark,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.cloud_sync_outlined, color: AppColors.primary),
-                  title: const Text('Firebase Cloud Sync', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                  subtitle: const Text('Tahap Integrasi Database Online', style: TextStyle(fontSize: 12)),
+                  leading: const Icon(Icons.cloud_sync_outlined,
+                      color: AppColors.primary),
+                  title: const Text('Firebase Cloud Sync',
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  subtitle: const Text('Tahap Integrasi Database Online',
+                      style: TextStyle(fontSize: 12)),
                   trailing: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: AppColors.info.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Text('Next Phase', style: TextStyle(fontSize: 11, color: AppColors.info, fontWeight: FontWeight.w600)),
+                    child: const Text('Next Phase',
+                        style: TextStyle(
+                            fontSize: 11,
+                            color: AppColors.info,
+                            fontWeight: FontWeight.w600)),
                   ),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.storage_rounded, color: AppColors.primary),
-                  title: const Text('SQLite Local Database', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                  subtitle: const Text('Penyimpanan offline sqflite', style: TextStyle(fontSize: 12)),
+                  leading: const Icon(Icons.storage_rounded,
+                      color: AppColors.primary),
+                  title: const Text('SQLite Local Database',
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  subtitle: const Text('Penyimpanan offline sqflite',
+                      style: TextStyle(fontSize: 12)),
                   trailing: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: AppColors.info.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Text('Next Phase', style: TextStyle(fontSize: 11, color: AppColors.info, fontWeight: FontWeight.w600)),
+                    child: const Text('Next Phase',
+                        style: TextStyle(
+                            fontSize: 11,
+                            color: AppColors.info,
+                            fontWeight: FontWeight.w600)),
                   ),
                 ),
               ],
@@ -221,23 +261,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
               isDark,
               children: [
                 const ListTile(
-                  leading: Icon(Icons.info_outline_rounded, color: AppColors.primary),
-                  title: Text('Versi Aplikasi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                  subtitle: Text('TaskMate Student Planner v1.0.0 (Tahap UI & Navigasi)', style: TextStyle(fontSize: 12)),
+                  leading: Icon(Icons.info_outline_rounded,
+                      color: AppColors.primary),
+                  title: Text('Versi Aplikasi',
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  subtitle: Text(
+                      'TaskMate Student Planner v1.0.0 (Tahap UI & Navigasi)',
+                      style: TextStyle(fontSize: 12)),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.school_outlined, color: AppColors.primary),
-                  title: const Text('Dibuat Untuk Mahasiswa', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                  subtitle: const Text('Membantu produktivitas dan kelulusan tepat waktu', style: TextStyle(fontSize: 12)),
+                  leading: const Icon(Icons.school_outlined,
+                      color: AppColors.primary),
+                  title: const Text('Dibuat Untuk Mahasiswa',
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  subtitle: const Text(
+                      'Membantu produktivitas dan kelulusan tepat waktu',
+                      style: TextStyle(fontSize: 12)),
                   onTap: () {
                     showAboutDialog(
                       context: context,
                       applicationName: 'TaskMate',
                       applicationVersion: '1.0.0',
-                      applicationIcon: const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 40),
+                      applicationIcon: const Icon(Icons.check_circle_rounded,
+                          color: AppColors.primary, size: 40),
                       children: const [
-                        Text('TaskMate adalah aplikasi Student Task & Study Planner yang dirancang khusus untuk mahasiswa Indonesia.'),
+                        Text(
+                            'TaskMate adalah aplikasi Student Task & Study Planner yang dirancang khusus untuk mahasiswa Indonesia.'),
                       ],
                     );
                   },
@@ -262,7 +314,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     context: context,
                     builder: (ctx) => AlertDialog(
                       title: const Text('Keluar dari Akun?'),
-                      content: const Text('Kamu perlu masuk kembali untuk mengakses tugas kuliahmu.'),
+                      content: const Text(
+                          'Kamu perlu masuk kembali untuk mengakses tugas kuliahmu.'),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(ctx),
@@ -278,7 +331,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               (route) => false,
                             );
                           },
-                          child: const Text('Keluar', style: TextStyle(color: AppColors.error)),
+                          child: const Text('Keluar',
+                              style: TextStyle(color: AppColors.error)),
                         ),
                       ],
                     ),
@@ -287,7 +341,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.logout_rounded, color: AppColors.error, size: 18),
+                    Icon(Icons.logout_rounded,
+                        color: AppColors.error, size: 18),
                     SizedBox(width: 8),
                     Text(
                       'Keluar dari Akun',
@@ -314,7 +369,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w700,
-        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+        color:
+            isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
         letterSpacing: 0.5,
       ),
     );
@@ -334,4 +390,3 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 }
-

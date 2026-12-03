@@ -83,4 +83,3 @@ class _PriorityConfig {
     required this.icon,
   });
 }
-

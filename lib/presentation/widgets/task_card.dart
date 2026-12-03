@@ -25,7 +25,8 @@ class TaskCard extends StatelessWidget {
     final isDueSoon = DateFormatter.isDueSoon(task.deadline);
     final isOverdue = DateFormatter.isOverdue(task.deadline);
 
-    Color deadlineColor = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    Color deadlineColor =
+        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
     if (!task.isCompleted) {
       if (isOverdue) {
         deadlineColor = AppColors.error;
@@ -41,7 +42,9 @@ class TaskCard extends StatelessWidget {
         borderRadius: AppConstants.borderRadiusM,
         border: Border.all(
           color: task.isCompleted
-              ? (isDark ? AppColors.darkBorder : AppColors.lightBorder.withOpacity(0.6))
+              ? (isDark
+                  ? AppColors.darkBorder
+                  : AppColors.lightBorder.withOpacity(0.6))
               : (isDueSoon && !task.isCompleted
                   ? AppColors.warning.withOpacity(0.4)
                   : (isDark ? AppColors.darkBorder : AppColors.lightBorder)),
@@ -78,12 +81,16 @@ class TaskCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: task.isCompleted
                             ? AppColors.primary
-                            : (isDark ? AppColors.darkCardElevated : Colors.white),
+                            : (isDark
+                                ? AppColors.darkCardElevated
+                                : Colors.white),
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
                           color: task.isCompleted
                               ? AppColors.primary
-                              : (isDark ? AppColors.darkTextTertiary : AppColors.lightTextTertiary),
+                              : (isDark
+                                  ? AppColors.darkTextTertiary
+                                  : AppColors.lightTextTertiary),
                           width: 1.8,
                         ),
                       ),
@@ -111,9 +118,15 @@ class TaskCard extends StatelessWidget {
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: task.isCompleted
-                              ? (isDark ? AppColors.darkTextTertiary : AppColors.lightTextTertiary)
-                              : (isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary),
-                          decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+                              ? (isDark
+                                  ? AppColors.darkTextTertiary
+                                  : AppColors.lightTextTertiary)
+                              : (isDark
+                                  ? AppColors.darkTextPrimary
+                                  : AppColors.lightTextPrimary),
+                          decoration: task.isCompleted
+                              ? TextDecoration.lineThrough
+                              : null,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -124,7 +137,8 @@ class TaskCard extends StatelessWidget {
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: AppColors.primary.withOpacity(0.08),
                               borderRadius: BorderRadius.circular(4),
@@ -156,7 +170,8 @@ class TaskCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                DateFormatter.getRelativeTimeSpan(task.deadline),
+                                DateFormatter.getRelativeTimeSpan(
+                                    task.deadline),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: isDueSoon || isOverdue
@@ -186,4 +201,3 @@ class TaskCard extends StatelessWidget {
     );
   }
 }
-

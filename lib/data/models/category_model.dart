@@ -24,7 +24,8 @@ class CategoryModel {
     };
   }
 
-  factory CategoryModel.fromMap(Map<String, dynamic> map, {IconData icon = Icons.book_outlined}) {
+  factory CategoryModel.fromMap(Map<String, dynamic> map,
+      {IconData icon = Icons.book_outlined}) {
     return CategoryModel(
       id: map['id'] as String,
       name: map['name'] as String,
@@ -34,4 +35,3 @@ class CategoryModel {
     );
   }
 }
-
