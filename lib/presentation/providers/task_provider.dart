@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/models/task_model.dart';
 import '../../data/models/category_model.dart';
 import '../../data/dummy/dummy_data.dart';
+import '../../data/repositories/task_repository.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/utils/date_formatter.dart';
 
@@ -11,8 +12,33 @@ enum TaskStatusFilter { all, pending, completed }
 
 enum PriorityFilter { all, high, medium, low }
 
+enum _PendingMutationType { add, update, delete, toggle }
+
+class _PendingTaskMutation {
+  final _PendingMutationType type;
+  final TaskModel? task;
+  final String? taskId;
+
+  const _PendingTaskMutation.add(TaskModel this.task)
+      : type = _PendingMutationType.add,
+        taskId = null;
+
+  const _PendingTaskMutation.update(TaskModel this.task)
+      : type = _PendingMutationType.update,
+        taskId = null;
+
+  const _PendingTaskMutation.delete(String this.taskId)
+      : type = _PendingMutationType.delete,
+        task = null;
+
+  const _PendingTaskMutation.toggle(String this.taskId)
+      : type = _PendingMutationType.toggle,
+        task = null;
+}
+
 class TaskProvider extends ChangeNotifier {
   static const String _storageKey = 'taskmate_saved_tasks';
+  static const String _sqliteMigratedKey = 'taskmate_sqlite_migrated_v1';
   static const String _reminderEnabledKey =
       'taskmate_deadline_reminder_enabled';
   static const String _permissionRequestedKey =
@@ -27,10 +53,12 @@ class TaskProvider extends ChangeNotifier {
   TaskStatusFilter _statusFilter = TaskStatusFilter.all;
 
   final NotificationService? _notificationService;
+  final TaskRepository? _taskRepository;
   final DateTime Function() _nowProvider;
 
   bool _deadlineReminderEnabled = true;
   bool _hasNotificationPermission = true;
+  bool _isUsingSqlite = false;
   bool _isInitializing = true;
   bool _hasLocalChangesDuringInit = false;
   bool _hasLocalReminderPrefChangeDuringInit = false;
@@ -38,22 +66,36 @@ class TaskProvider extends ChangeNotifier {
   bool _hasPendingSave = false;
   bool _isSavingReminderPref = false;
   bool _hasPendingReminderPrefSave = false;
+  final List<_PendingTaskMutation> _pendingInitMutations = [];
+  Future<void> _storageQueue = Future<void>.value();
+  Future<void>? _activeSaveFuture;
   Future<void> _notificationQueue = Future<void>.value();
   late final Future<void> _initFuture;
 
   TaskProvider({
     NotificationService? notificationService,
+    TaskRepository? taskRepository,
     DateTime Function()? nowProvider,
   })  : _notificationService = notificationService,
+        _taskRepository = taskRepository,
         _nowProvider = nowProvider ?? DateTime.now {
     _tasks = List.from(DummyData.getTasks());
     _categories = List.from(DummyData.categories);
     _initFuture = _initPreferences();
   }
 
-  /// Future inisialisasi SharedPreferences & sinkronisasi awal (untuk pengujian).
+  /// Future inisialisasi penyimpanan & sinkronisasi awal (untuk pengujian).
   @visibleForTesting
   Future<void> get initializationDone => _initFuture;
+
+  /// Future antrean operasi penyimpanan yang sedang berjalan (untuk pengujian).
+  @visibleForTesting
+  Future<void> get pendingStorageSync async {
+    await _storageQueue;
+    while (_activeSaveFuture != null) {
+      await _activeSaveFuture;
+    }
+  }
 
   /// Future antrean sinkronisasi notifikasi yang sedang berjalan (untuk pengujian).
   @visibleForTesting
@@ -61,6 +103,7 @@ class TaskProvider extends ChangeNotifier {
 
   bool get deadlineReminderEnabled => _deadlineReminderEnabled;
   bool get hasNotificationPermission => _hasNotificationPermission;
+  bool get isUsingSqlite => _isUsingSqlite;
 
   /// Menghitung waktu pengingat berdasarkan aturan deadline:
   /// - Tugas selesai: tidak dijadwalkan (`null`).
@@ -87,6 +130,31 @@ class TaskProvider extends ChangeNotifier {
     }
 
     return task.deadline.subtract(const Duration(hours: 1));
+  }
+
+  void _enqueueStorageWork(Future<void> Function() action) {
+    if (_taskRepository == null) return;
+
+    _storageQueue = _storageQueue.then((_) async {
+      if (!_isUsingSqlite) {
+        await _saveTasks();
+        return;
+      }
+
+      try {
+        await action();
+      } catch (e, stackTrace) {
+        debugPrint(
+          '[TaskProvider] Gagal memproses operasi SQLite, beralih ke '
+          'fallback SharedPreferences: $e\n$stackTrace',
+        );
+        if (_isUsingSqlite) {
+          _isUsingSqlite = false;
+          notifyListeners();
+        }
+        await _saveTasks();
+      }
+    });
   }
 
   void _enqueueNotificationWork(Future<void> Function() action) {
@@ -170,11 +238,10 @@ class TaskProvider extends ChangeNotifier {
     await _notificationQueue;
   }
 
-  // Inisialisasi data dan preferensi dari SharedPreferences
+  // Inisialisasi data dan preferensi dari SQLite/SharedPreferences
   Future<void> _initPreferences() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final jsonString = prefs.getString(_storageKey);
       final savedReminderPref = prefs.getBool(_reminderEnabledKey);
       final hasRequestedPermission =
           prefs.getBool(_permissionRequestedKey) ?? false;
@@ -184,6 +251,18 @@ class TaskProvider extends ChangeNotifier {
       } else {
         await _saveReminderPreference();
       }
+
+      final repository = _taskRepository;
+      if (repository != null) {
+        await _initWithSqliteRepository(
+          repository: repository,
+          prefs: prefs,
+          hasRequestedPermission: hasRequestedPermission,
+        );
+        return;
+      }
+
+      final jsonString = prefs.getString(_storageKey);
 
       // Jika ada perubahan lokal saat pembacaan SharedPreferences berlangsung,
       // jangan timpa data di memori dengan data lama dari SharedPreferences.
@@ -241,6 +320,152 @@ class TaskProvider extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  List<TaskModel>? _decodeTasksFromPrefs(SharedPreferences prefs) {
+    final rawJson = prefs.getString(_storageKey);
+    if (rawJson == null || rawJson.trim().isEmpty) {
+      return null;
+    }
+
+    try {
+      final List<dynamic> decodedList = jsonDecode(rawJson) as List<dynamic>;
+      return decodedList.map((item) {
+        return TaskModel.fromMap(Map<String, dynamic>.from(item as Map));
+      }).toList();
+    } catch (e) {
+      debugPrint(
+          '[TaskProvider] JSON tugas lama rusak saat migrasi SQLite: $e');
+      return null;
+    }
+  }
+
+  Future<void> _initWithSqliteRepository({
+    required TaskRepository repository,
+    required SharedPreferences prefs,
+    required bool hasRequestedPermission,
+  }) async {
+    List<TaskModel> loadedTasks = [];
+    final isMigrated = prefs.getBool(_sqliteMigratedKey) ?? false;
+    final legacyRawJson = prefs.getString(_storageKey);
+    final hasLegacyBackup =
+        legacyRawJson != null && legacyRawJson.trim().isNotEmpty;
+
+    if (isMigrated) {
+      try {
+        loadedTasks = await repository.getAllTasks();
+        _isUsingSqlite = true;
+      } catch (e, stackTrace) {
+        _isUsingSqlite = false;
+        debugPrint(
+          '[TaskProvider] Gagal membaca tugas dari SQLite, gunakan fallback '
+          'SharedPreferences: $e\n$stackTrace',
+        );
+        loadedTasks = _decodeTasksFromPrefs(prefs) ??
+            List<TaskModel>.from(DummyData.getTasks());
+      }
+    } else {
+      final legacyTasks = _decodeTasksFromPrefs(prefs);
+
+      try {
+        final existingCount = await repository.getTaskCount();
+        if (existingCount > 0) {
+          // Database sudah berisi data (misal app sempat tertutup sebelum marker tersimpan).
+          // Jangan menimpa data database dengan JSON lama.
+          loadedTasks = await repository.getAllTasks();
+          await prefs.setBool(_sqliteMigratedKey, true);
+          _isUsingSqlite = true;
+        } else {
+          final initialTasks =
+              legacyTasks ?? List<TaskModel>.from(DummyData.getTasks());
+
+          await repository.insertTasksBatch(
+            initialTasks,
+            ignoreConflicts: true,
+          );
+          await prefs.setBool(_sqliteMigratedKey, true);
+          loadedTasks = await repository.getAllTasks();
+          _isUsingSqlite = true;
+        }
+      } catch (e, stackTrace) {
+        _isUsingSqlite = false;
+        // Kegagalan penulisan/pembacaan DB: JANGAN tandai migrasi sebagai sukses.
+        debugPrint(
+          '[TaskProvider] Migrasi SQLite gagal, gunakan fallback SharedPreferences: '
+          '$e\n$stackTrace',
+        );
+        loadedTasks = legacyTasks != null
+            ? List<TaskModel>.from(legacyTasks)
+            : List<TaskModel>.from(DummyData.getTasks());
+      }
+    }
+
+    // Terapkan mutasi yang terjadi selama inisialisasi di atas data final
+    // sehingga data lama tidak tertimpa dan mutasi baru tersimpan sesuai mode aktif.
+    final hadPendingMutations = _pendingInitMutations.isNotEmpty;
+    if (hadPendingMutations) {
+      final mutations = List<_PendingTaskMutation>.from(_pendingInitMutations);
+      _pendingInitMutations.clear();
+
+      for (final mutation in mutations) {
+        switch (mutation.type) {
+          case _PendingMutationType.add:
+            final task = mutation.task!;
+            loadedTasks.removeWhere((t) => t.id == task.id);
+            loadedTasks.insert(0, task);
+            if (_isUsingSqlite) {
+              _enqueueStorageWork(() => repository.insertTask(task));
+            }
+            break;
+          case _PendingMutationType.update:
+            final updatedTask = mutation.task!;
+            final idx = loadedTasks.indexWhere((t) => t.id == updatedTask.id);
+            if (idx != -1) {
+              loadedTasks[idx] = updatedTask;
+              if (_isUsingSqlite) {
+                _enqueueStorageWork(() => repository.updateTask(updatedTask));
+              }
+            }
+            break;
+          case _PendingMutationType.delete:
+            final taskId = mutation.taskId!;
+            loadedTasks.removeWhere((t) => t.id == taskId);
+            if (_isUsingSqlite) {
+              _enqueueStorageWork(() => repository.deleteTask(taskId));
+            }
+            break;
+          case _PendingMutationType.toggle:
+            final taskId = mutation.taskId!;
+            final idx = loadedTasks.indexWhere((t) => t.id == taskId);
+            if (idx != -1) {
+              final toggled = loadedTasks[idx].copyWith(
+                isCompleted: !loadedTasks[idx].isCompleted,
+              );
+              loadedTasks[idx] = toggled;
+              if (_isUsingSqlite) {
+                _enqueueStorageWork(() => repository.updateTask(toggled));
+              }
+            }
+            break;
+        }
+      }
+    }
+
+    loadedTasks.sort((a, b) => a.deadline.compareTo(b.deadline));
+    _tasks = loadedTasks;
+    _isInitializing = false;
+    notifyListeners();
+
+    if (_isUsingSqlite) {
+      await _storageQueue;
+    } else if (hadPendingMutations || !hasLegacyBackup) {
+      await _saveTasks();
+    }
+
+    await _syncRemindersOnStartup(
+      prefs: prefs,
+      hasRequestedPermission: hasRequestedPermission,
+    );
   }
 
   Future<void> _syncRemindersOnStartup({
@@ -368,31 +593,56 @@ class TaskProvider extends ChangeNotifier {
     return true;
   }
 
-  // Notifikasi perubahan lokal dan picu penyimpanan aman
-  void _onTasksChanged() {
+  // Notifikasi perubahan lokal dan picu penyimpanan aman (mode fallback SharedPreferences)
+  void _onTasksChanged({bool persistViaLegacyStorage = true}) {
     if (_isInitializing) {
       _hasLocalChangesDuringInit = true;
     }
     notifyListeners();
-    _saveTasks();
+    if (persistViaLegacyStorage &&
+        (_taskRepository == null || !_isUsingSqlite)) {
+      _saveTasks();
+    }
+  }
+
+  void _persistMutation({
+    required _PendingTaskMutation pendingMutation,
+    required Future<void> Function(TaskRepository repository) sqliteAction,
+  }) {
+    final repository = _taskRepository;
+    if (repository != null && (_isInitializing || _isUsingSqlite)) {
+      if (_isInitializing) {
+        _pendingInitMutations.add(pendingMutation);
+      } else {
+        _enqueueStorageWork(() => sqliteAction(repository));
+      }
+      _onTasksChanged(persistViaLegacyStorage: false);
+    } else {
+      _onTasksChanged();
+    }
   }
 
   // Mekanisme antrean penyimpanan untuk menghindari race condition
-  Future<void> _saveTasks() async {
+  Future<void> _saveTasks() {
     if (_isSaving) {
       _hasPendingSave = true;
-      return;
+      return _activeSaveFuture ?? Future<void>.value();
     }
 
     _isSaving = true;
-    try {
-      do {
-        _hasPendingSave = false;
-        await _performSave();
-      } while (_hasPendingSave);
-    } finally {
-      _isSaving = false;
-    }
+    final future = () async {
+      try {
+        do {
+          _hasPendingSave = false;
+          await _performSave();
+        } while (_hasPendingSave);
+      } finally {
+        _isSaving = false;
+        _activeSaveFuture = null;
+      }
+    }();
+    _activeSaveFuture = future;
+    return future;
   }
 
   Future<void> _performSave() async {
@@ -497,14 +747,24 @@ class TaskProvider extends ChangeNotifier {
         isCompleted: !_tasks[index].isCompleted,
       );
       _tasks[index] = updatedTask;
-      _onTasksChanged();
+
+      _persistMutation(
+        pendingMutation: _PendingTaskMutation.toggle(taskId),
+        sqliteAction: (repository) => repository.updateTask(updatedTask),
+      );
+
       _enqueueNotificationWork(() => _syncTaskNotification(updatedTask));
     }
   }
 
   void addTask(TaskModel task) {
     _tasks.insert(0, task);
-    _onTasksChanged();
+
+    _persistMutation(
+      pendingMutation: _PendingTaskMutation.add(task),
+      sqliteAction: (repository) => repository.insertTask(task),
+    );
+
     _enqueueNotificationWork(() => _syncTaskNotification(task));
   }
 
@@ -512,7 +772,12 @@ class TaskProvider extends ChangeNotifier {
     final index = _tasks.indexWhere((t) => t.id == updatedTask.id);
     if (index != -1) {
       _tasks[index] = updatedTask;
-      _onTasksChanged();
+
+      _persistMutation(
+        pendingMutation: _PendingTaskMutation.update(updatedTask),
+        sqliteAction: (repository) => repository.updateTask(updatedTask),
+      );
+
       _enqueueNotificationWork(
         () => _syncTaskNotification(updatedTask, cancelPreviousFirst: true),
       );
@@ -521,7 +786,12 @@ class TaskProvider extends ChangeNotifier {
 
   void deleteTask(String taskId) {
     _tasks.removeWhere((t) => t.id == taskId);
-    _onTasksChanged();
+
+    _persistMutation(
+      pendingMutation: _PendingTaskMutation.delete(taskId),
+      sqliteAction: (repository) => repository.deleteTask(taskId),
+    );
+
     _enqueueNotificationWork(
       () => _notificationService!.cancelTaskNotification(taskId),
     );

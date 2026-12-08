@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app.dart';
 import 'core/services/notification_service.dart';
+import 'data/datasources/task_database.dart';
+import 'data/repositories/task_repository.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,5 +31,13 @@ void main() async {
     );
   }
 
-  runApp(TaskMateApp(notificationService: notificationService));
+  final taskDatabase = TaskDatabase();
+  final taskRepository = SqliteTaskRepository(taskDatabase: taskDatabase);
+
+  runApp(
+    TaskMateApp(
+      notificationService: notificationService,
+      taskRepository: taskRepository,
+    ),
+  );
 }

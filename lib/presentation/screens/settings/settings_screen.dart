@@ -258,19 +258,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: const Text('SQLite Local Database',
                       style:
                           TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                  subtitle: const Text('Penyimpanan offline sqflite',
-                      style: TextStyle(fontSize: 12)),
+                  subtitle: Text(
+                      taskProvider.isUsingSqlite
+                          ? 'Penyimpanan offline sqflite aktif'
+                          : 'Penyimpanan offline sqflite',
+                      style: const TextStyle(fontSize: 12)),
                   trailing: Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: AppColors.info.withOpacity(0.12),
+                      color: (taskProvider.isUsingSqlite
+                              ? AppColors.success
+                              : AppColors.warning)
+                          .withOpacity(0.12),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Text('Next Phase',
+                    child: Text(
+                        taskProvider.isUsingSqlite ? 'Aktif' : 'Fallback',
                         style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.info,
+                            color: taskProvider.isUsingSqlite
+                                ? AppColors.success
+                                : AppColors.warning,
                             fontWeight: FontWeight.w600)),
                   ),
                 ),
